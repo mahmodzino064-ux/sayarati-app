@@ -60,7 +60,12 @@ jobs:
           APK=build/app/outputs/flutter-apk/app-release.apk
           ls -lh "$APK"
           SHA=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$SHA/apksigner" verify --print-certs "$APK"
+          CERTS=$("$SHA/apksigner" verify --print-certs "$APK")
+          echo "$CERTS"
+          if ! echo "$CERTS" | grep -q "CN=Sayarati Signing"; then
+            echo "ERROR: APK is not signed with the release key"
+            exit 1
+          fi
           sha256sum "$APK"
 
       - uses: actions/upload-artifact@v4
